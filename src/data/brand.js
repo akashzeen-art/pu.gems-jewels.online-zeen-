@@ -4,6 +4,8 @@ export const PRELOADER_LOGO = 'https://gems.b-cdn.net/gems_and_jewels.webp'
 export const INDIA_FLAG = 'https://gems.b-cdn.net/india.svg'
 export const CALL_NUMBER = '+918929836907'
 export const CALL_NUMBER_LABEL = '+91 89298 36907'
+export const COMPANY_ADDRESS =
+  '418, 4th Floor SPAZE I Tech Park, Sohna Road, Sector 49, Gurugram, Haryana, 122018'
 
 /**
  * Image onError → brand logo once. If the logo itself fails, stop (no loop).

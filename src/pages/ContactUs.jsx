@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { CALL_NUMBER, CALL_NUMBER_LABEL } from '../data/brand'
+import { CALL_NUMBER, CALL_NUMBER_LABEL, COMPANY_ADDRESS } from '../data/brand'
 import '../App.css'
 
 export default function ContactUs() {
@@ -32,10 +32,7 @@ export default function ContactUs() {
               <span className="contact-icon" aria-hidden="true">📍</span>
               <div>
                 <h3>Address</h3>
-                <p>
-                  418, 4th Floor SPAZE I Tech Park, Sohna Road, Sector 49,
-                  Gurugram, Haryana, 122018
-                </p>
+                <p>{COMPANY_ADDRESS}</p>
               </div>
             </div>
 

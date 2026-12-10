@@ -1,5 +1,11 @@
 import { Link } from 'react-router-dom'
-import { BRAND_LOGO, CALL_NUMBER, CALL_NUMBER_LABEL, onBrandLogoFallback } from '../data/brand'
+import {
+  BRAND_LOGO,
+  CALL_NUMBER,
+  CALL_NUMBER_LABEL,
+  COMPANY_ADDRESS,
+  onBrandLogoFallback,
+} from '../data/brand'
 import '../App.css'
 
 export default function Footer() {
@@ -38,6 +44,7 @@ export default function Footer() {
             <h4>Reach Us</h4>
             <p className="footer-addr">
               Zeen Digital Solutions LLP<br />
+              Address: {COMPANY_ADDRESS}<br />
               Call:{' '}
               <a href={`tel:${CALL_NUMBER}`}>{CALL_NUMBER_LABEL}</a>
             </p>
