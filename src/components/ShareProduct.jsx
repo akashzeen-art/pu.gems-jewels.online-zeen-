@@ -17,7 +17,7 @@ export default function ShareProduct({ slug, title, className = '', variant = 'l
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState(false)
   const url = productUrl(slug)
-  const label = title || 'Rudra Centre'
+  const label = title || 'Gems & Jewels'
 
   useEffect(() => {
     if (!open) return

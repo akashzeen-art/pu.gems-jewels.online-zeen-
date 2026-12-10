@@ -33,8 +33,8 @@ export default function ContactUs() {
               <div>
                 <h3>Address</h3>
                 <p>
-                  417, 4th Floor, Tower A, Spaze I Tech Park, Sohna Road,
-                  Gurugram, Haryana - 122018
+                  418, 4th Floor SPAZE I Tech Park, Sohna Road, Sector 49,
+                  Gurugram, Haryana, 122018
                 </p>
               </div>
             </div>

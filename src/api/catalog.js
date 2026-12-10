@@ -359,6 +359,7 @@ export function brandify(text = '') {
       stripVideoCta(
         stripReadMore(
           String(text)
+            .replace(/[a-z0-9._%+-]+@(?:www\.)?rudra-?cent(?:re|er)\.com/gi, 'reetesh.kumar@zeendigital.com')
             .replace(/Rudra\s*Tattva/gi, 'Gems & Jewels')
             .replace(/Rudra\s*Centre/gi, 'Gems & Jewels')
             .replace(/Rudra\s*Center/gi, 'Gems & Jewels')
