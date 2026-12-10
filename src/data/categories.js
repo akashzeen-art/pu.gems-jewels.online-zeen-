@@ -212,7 +212,6 @@ export const navLinks = [
   { to: '/p/natural-jyotish-gemstones', label: 'Gemstones', dropdown: gemstonesDropdown },
   { to: '/idols', label: 'Idols', dropdown: idolsDropdown },
   { to: '/yantra', label: 'Yantras', dropdown: yantraDropdown },
-  { to: '/consultation', label: 'Live Panditji', blink: true },
 ]
 
 export function getAllSubcategoryRoutes() {

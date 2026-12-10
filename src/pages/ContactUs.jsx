@@ -67,9 +67,6 @@ export default function ContactUs() {
             <a className="pd-btn pd-btn-outline" href={`tel:${CALL_NUMBER}`}>
               Call Us
             </a>
-            <Link to="/consultation" className="pd-btn pd-btn-solid">
-              Speak with Panditji
-            </Link>
           </div>
         </div>
       </section>

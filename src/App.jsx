@@ -13,7 +13,6 @@ import WishlistPage from './pages/WishlistPage'
 import AccountPage from './pages/AccountPage'
 import CatalogPage, { MainCategoryPage } from './pages/CatalogPage'
 import ProductPage from './pages/ProductPage'
-import Consultation from './pages/Consultation'
 import ContactUs from './pages/ContactUs'
 import TermsOfSale from './pages/TermsOfSale'
 
@@ -40,7 +39,7 @@ export default function App() {
           <Route path="/yantra" element={<MainCategoryPage type="yantra" />} />
           <Route path="/idols" element={<MainCategoryPage type="idols" />} />
           <Route path="/pujas" element={<MainCategoryPage type="pujas" />} />
-          <Route path="/consultation" element={<Consultation />} />
+          <Route path="/consultation/*" element={<Navigate to="/" replace />} />
 
           <Route path="/c/*" element={<CatalogPage prefix="c" />} />
           <Route path="/k/*" element={<CatalogPage prefix="k" />} />

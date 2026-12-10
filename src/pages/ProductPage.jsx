@@ -495,17 +495,6 @@ export default function ProductPage() {
                   </button>
                 </div>
               </div>
-
-            <div className="pd-consult">
-              <h3>Seeking Rudraksha Recommendation?</h3>
-              <p>Speak with our Panditji for expert Vedic guidance from Gems & Jewels</p>
-              <div className="pd-consult-btns">
-                <Link to="/consultation" className="pd-btn pd-btn-consult">
-                  Talk to panditji
-                </Link>
-              </div>
-              <p className="pd-consult-note">Chakra &amp; Horoscope Analysis included in Paid Consultation</p>
-            </div>
           </div>
         </div>
       </section>

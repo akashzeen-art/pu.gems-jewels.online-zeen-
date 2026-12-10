@@ -245,7 +245,7 @@ export function mapLegacyPath(rawPath = '/') {
   if (/^\/(buy|k|p|c)(\/|$)/i.test(clean)) return `${clean}${q}`
   if (/^\/cart$/i.test(clean)) return '/cart'
   if (/^\/contact(-us)?$/i.test(clean)) return '/contact-us'
-  if (/^\/consultation(\/|$)/i.test(clean)) return '/consultation'
+  if (/^\/consultation(\/|$)/i.test(clean)) return '/'
   if (/^\/rudraksha(\/|$)/i.test(clean)) return clean === '/rudraksha' ? '/rudraksha' : clean.replace(/^\/rudraksha/i, '/rudraksha')
   if (/^\/gemstones?(\/|$)/i.test(clean)) return '/p/natural-jyotish-gemstones'
   if (/^\/yantras?(\/|$)/i.test(clean)) return '/yantra'
@@ -262,7 +262,6 @@ export function mapLegacyPath(rawPath = '/') {
     if (/idol|murti|god|goddess|deity|shiva|vishnu|ganesh|laxmi|lakshmi|durga|kali|hanuman|krishna|rama/.test(slug)) {
       return '/idols'
     }
-    if (/consult|astrology|horoscope|pandit|sakhashree/.test(slug)) return '/consultation'
     return '/'
   }
 
