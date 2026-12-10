@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { whatsAppHref } from '../components/WhatsAppFab'
+import { CALL_NUMBER, CALL_NUMBER_LABEL } from '../data/brand'
 import '../App.css'
 
 export default function ContactUs() {
@@ -51,16 +51,21 @@ export default function ContactUs() {
               </div>
             </div>
 
+            <div className="contact-row">
+              <span className="contact-icon" aria-hidden="true">📞</span>
+              <div>
+                <h3>Call</h3>
+                <p>
+                  <a href={`tel:${CALL_NUMBER}`}>{CALL_NUMBER_LABEL}</a>
+                </p>
+              </div>
+            </div>
+
           </div>
 
           <div className="contact-actions">
-            <a
-              className="pd-btn pd-btn-whatsapp"
-              href={whatsAppHref('I would like to know more about your products.')}
-              target="_blank"
-              rel="noreferrer"
-            >
-              WhatsApp
+            <a className="pd-btn pd-btn-outline" href={`tel:${CALL_NUMBER}`}>
+              Call Us
             </a>
             <Link to="/consultation" className="pd-btn pd-btn-solid">
               Speak with Panditji

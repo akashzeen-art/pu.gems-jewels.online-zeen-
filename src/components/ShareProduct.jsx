@@ -6,11 +6,6 @@ function productUrl(slug) {
   return `${window.location.origin}/${path}`
 }
 
-function waShareUrl(url, title) {
-  const text = `${title}\n${url}`
-  return `https://wa.me/?text=${encodeURIComponent(text)}`
-}
-
 export default function ShareProduct({ slug, title, className = '', variant = 'link' }) {
   const menuId = useId()
   const rootRef = useRef(null)
@@ -112,16 +107,6 @@ export default function ShareProduct({ slug, title, className = '', variant = 'l
               Share via apps…
             </button>
           ) : null}
-          <a
-            role="menuitem"
-            className="pd-share-item"
-            href={waShareUrl(url, label)}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => setOpen(false)}
-          >
-            WhatsApp
-          </a>
           <a
             role="menuitem"
             className="pd-share-item"

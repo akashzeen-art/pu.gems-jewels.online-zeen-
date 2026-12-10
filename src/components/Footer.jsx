@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
-import { whatsAppHref } from './WhatsAppFab'
-import { BRAND_LOGO, onBrandLogoFallback } from '../data/brand'
+import { BRAND_LOGO, CALL_NUMBER, CALL_NUMBER_LABEL, onBrandLogoFallback } from '../data/brand'
 import '../App.css'
 
 export default function Footer() {
@@ -40,14 +39,8 @@ export default function Footer() {
             <h4>Reach Us</h4>
             <p className="footer-addr">
               Zeen Digital Solutions LLP<br />
-              WhatsApp:{' '}
-              <a
-                href={whatsAppHref()}
-                target="_blank"
-                rel="noreferrer"
-              >
-                +91 89297 30856
-              </a>
+              Call:{' '}
+              <a href={`tel:${CALL_NUMBER}`}>{CALL_NUMBER_LABEL}</a>
             </p>
           </div>
         </div>
