@@ -7,7 +7,7 @@ export const CALL_NUMBER = '+918929836907'
 export const CALL_NUMBER_LABEL = '+91 89298 36907'
 export const COMPANY_EMAIL = 'reetesh.kumar@zeendigital.com'
 export const COMPANY_ADDRESS =
-  '418, 4th Floor SPAZE I Tech Park, Sohna Road, Sector 49, Gurugram, Haryana, 122018'
+  '418, 4th Floor, Tower A, Spaze I Tech Park, Sector 49, Gurugram, Haryana, 122018'
 
 /**
  * Image onError → brand logo once. If the logo itself fails, stop (no loop).
