@@ -1,5 +1,11 @@
 import { Link } from 'react-router-dom'
-import { CALL_NUMBER, CALL_NUMBER_LABEL, COMPANY_ADDRESS } from '../data/brand'
+import {
+  CALL_NUMBER,
+  CALL_NUMBER_LABEL,
+  COMPANY_ADDRESS,
+  COMPANY_EMAIL,
+  COMPANY_NAME,
+} from '../data/brand'
 import '../App.css'
 
 export default function ContactUs() {
@@ -16,7 +22,7 @@ export default function ContactUs() {
             </nav>
             <h1 className="rc-page-title">Contact Us</h1>
             <p className="rc-page-desc">
-              Reach Gems & Jewels for product orders and enquiries.
+              Reach Gems &amp; Jewels for product orders and enquiries.
             </p>
           </div>
         </div>
@@ -25,7 +31,7 @@ export default function ContactUs() {
       <section className="contact-section">
         <div className="contact-card">
           <h2>Company</h2>
-          <p className="contact-company">Zeen Digital Solutions LLP</p>
+          <p className="contact-company">{COMPANY_NAME}</p>
 
           <div className="contact-rows">
             <div className="contact-row">
@@ -41,9 +47,7 @@ export default function ContactUs() {
               <div>
                 <h3>Email</h3>
                 <p>
-                  <a href="mailto:reetesh.kumar@zeendigital.com">
-                    reetesh.kumar@zeendigital.com
-                  </a>
+                  <a href={`mailto:${COMPANY_EMAIL}`}>{COMPANY_EMAIL}</a>
                 </p>
               </div>
             </div>
@@ -57,12 +61,14 @@ export default function ContactUs() {
                 </p>
               </div>
             </div>
-
           </div>
 
           <div className="contact-actions">
             <a className="pd-btn pd-btn-outline" href={`tel:${CALL_NUMBER}`}>
               Call Us
+            </a>
+            <a className="pd-btn pd-btn-outline" href={`mailto:${COMPANY_EMAIL}`}>
+              Email Us
             </a>
           </div>
         </div>

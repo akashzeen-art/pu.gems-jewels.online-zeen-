@@ -245,7 +245,13 @@ export function mapLegacyPath(rawPath = '/') {
 
   if (/^\/(buy|k|p|c)(\/|$)/i.test(clean)) return `${clean}${q}`
   if (/^\/cart$/i.test(clean)) return '/cart'
+  if (/^\/about(-us)?$/i.test(clean)) return '/about-us'
   if (/^\/contact(-us)?$/i.test(clean)) return '/contact-us'
+  if (/^\/terms(-of-sale|-and-conditions)?$/i.test(clean)) return '/terms-of-sale'
+  if (/^\/privacy(-policy)?$/i.test(clean)) return '/privacy-policy'
+  if (/^\/shipping(-policy)?$/i.test(clean)) return '/shipping-policy'
+  if (/^\/return(-and-refund)?(-policy)?$/i.test(clean)) return '/return-and-refund-policy'
+  if (/^\/cancellation(-policy)?$/i.test(clean)) return '/return-and-refund-policy'
   if (/^\/consultation(\/|$)/i.test(clean)) return '/'
   if (/^\/rudraksha(\/|$)/i.test(clean)) return clean === '/rudraksha' ? '/rudraksha' : clean.replace(/^\/rudraksha/i, '/rudraksha')
   if (/^\/gemstones?(\/|$)/i.test(clean)) return '/p/natural-jyotish-gemstones'

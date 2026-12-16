@@ -634,8 +634,19 @@ ul { list-style: none; padding: 0; margin: 0; }
   margin: 22px 0 8px;
 }
 .legal-card h2:first-child { margin-top: 0; }
+.legal-card h3 {
+  font-family: var(--rt-font-display);
+  font-size: 1rem;
+  color: var(--rt-ink);
+  margin: 16px 0 6px;
+}
+.legal-card h3.legal-subhead {
+  font-size: 0.95rem;
+  margin-top: 12px;
+}
 .legal-card,
-.legal-card p {
+.legal-card p,
+.legal-card li {
   font-family: var(--rt-font-body);
 }
 .legal-card p {
@@ -643,6 +654,33 @@ ul { list-style: none; padding: 0; margin: 0; }
   font-size: 14px;
   line-height: 1.7;
   color: #444;
+}
+.legal-card ul {
+  margin: 0 0 14px;
+  padding-left: 1.25rem;
+}
+.legal-card li {
+  margin: 0 0 8px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #444;
+}
+.legal-card a {
+  color: var(--rt-accent, #8b5a2b);
+  text-decoration: underline;
+}
+.legal-contact p {
+  margin-bottom: 6px;
+}
+.legal-divider {
+  border: 0;
+  border-top: 1px solid var(--rt-line);
+  margin: 28px 0 22px;
+}
+.legal-effective {
+  font-size: 13px;
+  color: #666;
+  margin-top: -4px;
 }
 .call-modal,
 .call-modal input,

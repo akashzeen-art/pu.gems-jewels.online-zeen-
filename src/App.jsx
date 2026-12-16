@@ -14,7 +14,11 @@ import AccountPage from './pages/AccountPage'
 import CatalogPage, { MainCategoryPage } from './pages/CatalogPage'
 import ProductPage from './pages/ProductPage'
 import ContactUs from './pages/ContactUs'
+import AboutUs from './pages/AboutUs'
 import TermsOfSale from './pages/TermsOfSale'
+import PrivacyPolicy from './pages/PrivacyPolicy'
+import ShippingPolicy from './pages/ShippingPolicy'
+import ReturnRefundPolicy from './pages/ReturnRefundPolicy'
 
 export default function App() {
   return (
@@ -30,9 +34,14 @@ export default function App() {
           <Route path="/cart" element={<CartPage />} />
           <Route path="/wishlist" element={<WishlistPage />} />
           <Route path="/account" element={<AccountPage />} />
+          <Route path="/about-us" element={<AboutUs />} />
           <Route path="/contact-us" element={<ContactUs />} />
           <Route path="/terms-of-sale" element={<TermsOfSale />} />
-          <Route path="/privacy-policy" element={<Navigate to="/terms-of-sale" replace />} />
+          <Route path="/terms-and-conditions" element={<Navigate to="/terms-of-sale" replace />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+          <Route path="/shipping-policy" element={<ShippingPolicy />} />
+          <Route path="/return-and-refund-policy" element={<ReturnRefundPolicy />} />
+          <Route path="/cancellation-policy" element={<Navigate to="/return-and-refund-policy#cancellation" replace />} />
 
           <Route path="/rudraksha" element={<MainCategoryPage type="rudraksha" />} />
           <Route path="/gemstones" element={<Navigate to="/p/natural-jyotish-gemstones" replace />} />

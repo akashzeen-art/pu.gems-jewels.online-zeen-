@@ -4,6 +4,8 @@ import {
   CALL_NUMBER,
   CALL_NUMBER_LABEL,
   COMPANY_ADDRESS,
+  COMPANY_EMAIL,
+  COMPANY_NAME,
   onBrandLogoFallback,
 } from '../data/brand'
 import '../App.css'
@@ -31,19 +33,23 @@ export default function Footer() {
             </ul>
           </div>
           <div className="footer-col">
-            <h4>Guidance</h4>
+            <h4>Company</h4>
             <ul>
+              <li><Link to="/about-us">About Us</Link></li>
               <li><Link to="/contact-us">Contact Us</Link></li>
-              <li><Link to="/terms-of-sale">Terms of Sale</Link></li>
-              <li><Link to="/cart">Cart</Link></li>
-              <li><Link to="/account">My Account</Link></li>
+              <li><Link to="/terms-of-sale">Terms and Conditions</Link></li>
+              <li><Link to="/privacy-policy">Privacy Policy</Link></li>
+              <li><Link to="/shipping-policy">Shipping Policy</Link></li>
+              <li><Link to="/return-and-refund-policy">Return and Refund Policy</Link></li>
             </ul>
           </div>
           <div className="footer-col">
             <h4>Reach Us</h4>
             <p className="footer-addr">
-              Zeen Digital Solutions LLP<br />
+              {COMPANY_NAME}<br />
               Address: {COMPANY_ADDRESS}<br />
+              Email:{' '}
+              <a href={`mailto:${COMPANY_EMAIL}`}>{COMPANY_EMAIL}</a><br />
               Call:{' '}
               <a href={`tel:${CALL_NUMBER}`}>{CALL_NUMBER_LABEL}</a>
             </p>
