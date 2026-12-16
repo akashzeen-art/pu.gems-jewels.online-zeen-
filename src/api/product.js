@@ -99,6 +99,9 @@ function sanitizeProductHtml(html = '') {
     'Price\\s*/?\\s*Carats?',
     'Price\\s+per\\s+Carats?',
     'Price\\s+Per\\s+Carats?',
+    'Price\\s*/?\\s*Cents?',
+    'Price\\s+per\\s+Cents?',
+    'Price\\s+Per\\s+Cents?',
     'Selling\\s*Price',
     'Display\\s*Price',
     'Ordering\\s*Price',
@@ -221,6 +224,7 @@ function sanitizeProductHtml(html = '') {
   out = out.replace(/\bCarat(?:\s*Weight)?\s*:\s*[^\n<]*/gi, '')
   out = out.replace(/\bRatti(?:\s*Weight)?\s*:\s*[^\n<]*/gi, '')
   out = out.replace(/\bPrice\s*(?:per|\/)?\s*Carats?\s*:?\s*[^\n<]*/gi, '')
+  out = out.replace(/\bPrice\s*(?:per|\/)?\s*Cents?\s*:?\s*[^\n<]*/gi, '')
   out = out.replace(/\b(?:Selling|Display|Ordering|Offer)\s*Price\s*:?\s*[^\n<]*/gi, '')
   out = out.replace(/\bMRP\s*:?\s*[^\n<]*/gi, '')
   // Plain-text gemstone / yantra meta rows (colon required so prose "quality" is kept)
@@ -279,19 +283,19 @@ function sanitizeProductHtml(html = '') {
       'Comments?',
     ]
     for (const label of gemCertLabels) {
+      // Require a real label header (strong/b and/or colon) — never bare
+      // "Cent" inside "48 Cent", which used to wipe the whole description.
       out = out.replace(
         new RegExp(
           `(?:<br\\s*/?>\\s*)*` +
-            `(?:<(?:strong|b|span|em|font)[^>]*>\\s*)*` +
-            `${label}\\s*:?\\s*` +
-            `(?:</(?:strong|b|span|em|font)>\\s*)*` +
+            `(?:<(?:strong|b)[^>]*>\\s*)+${label}\\s*:?\\s*(?:</(?:strong|b)>\\s*)+` +
             `[\\s\\S]*?` +
             `(?=(?:<br\\s*/?>)|(?:<(?:strong|b)\\b)|(?:</p>)|(?:<h[1-6]\\b)|$)`,
           'gi',
         ),
         '',
       )
-      out = out.replace(new RegExp(`\\b${label}\\s*:`, 'gi'), '')
+      out = out.replace(new RegExp(`\\b${label}\\s*:\\s*[^\\n<]*`, 'gi'), '')
     }
     // Drop orphan "Description:" headers left after certificate rows are removed.
     out = out.replace(
@@ -350,6 +354,33 @@ function sanitizeProductHtml(html = '') {
   out = out.replace(/<p[^>]*>\s*(?:&nbsp;|\s|<br\s*\/?>|\.)*\s*<\/p>/gi, '')
   out = stripGemstoneCaratCopy(out)
   return out
+}
+
+/**
+ * Gem long HTML often packs "Weight: … Shape: …" and prose in one <p>.
+ * Pull the narrative sentences and drop grading / price-per-cent rows.
+ */
+function extractGemstoneProse(html = '') {
+  let text = String(html || '')
+    .replace(/<style[\s\S]*?<\/style>/gi, '')
+    .replace(/<script[\s\S]*?<\/script>/gi, '')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(?:p|div|li|h[1-6])>/gi, '\n')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+  text = text.replace(/\bCertificate will be provided\.?/gi, '').trim()
+  text = text.replace(/(?:Rs\.?|INR|₹)\s*[\d,]+(?:\.\d+)?/gi, ' ').replace(/\s+/g, ' ').trim()
+
+  // Prefer a real paragraph (≥ ~50 chars) after the grading block.
+  const proseMatch = text.match(
+    /(?:^|[.!?]\s+|:\s*)([A-Z][a-zA-Z'’]*(?:\s+[^:\s][^:]*){6,}?(?:\.\s+[A-Z][^:]{12,}?)*)\.?/,
+  )
+  if (proseMatch) {
+    return proseMatch[1].replace(/\s+/g, ' ').replace(/\s+\./g, '.').trim()
+  }
+  return ''
 }
 
 /** Strip idol weight mentions (e.g. 40 gms, 18 gms, Select Weight). */
@@ -603,13 +634,15 @@ export async function loadProductPage(slugValue) {
     crumbs.push({ label: d.product_name || d.mainheadingtext || 'Product' })
   }
 
+  const mainType = Number(d.mainprodtype || info.mainprodtype)
+  // Gems: prefer main heading ("Natural Diamond - 48 Cents") over short product_name ("Diamond - 48 Cents").
   const rawProductName =
     gemDisplay?.displayName
     || regularParent?.productLabel
+    || (mainType === 2 ? (d.mainheadingtext || d.product_name) : null)
     || d.product_name
     || d.mainheadingtext
     || 'Product'
-  const mainType = Number(d.mainprodtype || info.mainprodtype)
   const productName = brandify(
     mainType === 4
       ? stripYantraSizeCopy(
@@ -897,9 +930,13 @@ export async function loadProductPage(slugValue) {
 
   const isYantra = Number(d.mainprodtype || info.mainprodtype) === 4
 
+  const isGemCleaning =
+    Number(d.mainprodtype || info.mainprodtype) === 2 || Boolean(gemstoneLocalImg)
   const CLEANING_RECOMMENDATION_DESC = isYantra
     ? 'Clean your Yantra gently using a soft cloth to remove dust and dirt. For metal Yantras, apply a small amount of herbal polish and gently wipe the surface using a melamine sponge, avoiding excessive pressure. Use Gangajal for ritual purification, and apply Kumkum or sandal paste as part of your daily puja. Keep the Yantra on a clean altar cloth and avoid harsh chemicals or abrasive materials to preserve its shine, sacredness, and longevity.'
-    : 'Clean your Rudraksha gently using a soft brush to remove accumulated dust and dirt. Apply a small amount of sandalwood oil to keep the beads moisturised and prevent them from drying out. Use a clean cotton cloth to wipe the beads and allow them to air-dry naturally. Avoid harsh chemicals, excessive water, and direct sunlight to maintain the natural beauty, purity, and longevity of your Rudraksha.'
+    : isGemCleaning
+      ? 'Clean your gemstone gently with a soft, lint-free cloth. Avoid harsh chemicals, ultrasonics, and sudden temperature changes. Store separately soft-lined to protect the stone’s polish and brilliance.'
+      : 'Clean your Rudraksha gently using a soft brush to remove accumulated dust and dirt. Apply a small amount of sandalwood oil to keep the beads moisturised and prevent them from drying out. Use a clean cotton cloth to wipe the beads and allow them to air-dry naturally. Avoid harsh chemicals, excessive water, and direct sunlight to maintain the natural beauty, purity, and longevity of your Rudraksha.'
 
   const bundles = asArray(d.bundleproduct).map(item => {
     const rawName = String(item.product_name || item.name || '')
@@ -960,6 +997,14 @@ export async function loadProductPage(slugValue) {
   if (isIdolProduct) {
     shortRaw = stripIdolWeightCopy(shortRaw)
     longRaw = stripIdolWeightCopy(longRaw)
+  }
+  // Gems: grading rows + prose share one <p>; recover narrative after strip.
+  if (Number(d.mainprodtype || info.mainprodtype) === 2 || Boolean(gemstoneLocalImg)) {
+    const longPlain = longRaw.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+    if (longPlain.length < 80) {
+      const prose = extractGemstoneProse(d.long_description || '')
+      if (prose) longRaw = `<p>${prose}</p>`
+    }
   }
   // Rudraksha / catalogue: keep Description content-only — drop certificate /
   // illustration notes that are not part of the editorial description.

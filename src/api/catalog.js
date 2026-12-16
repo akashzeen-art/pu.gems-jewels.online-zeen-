@@ -352,28 +352,51 @@ function stripVideoCta(html = '') {
     .replace(/(?:<br\s*\/?>|\s|&nbsp;)*click\s+to\s+see\s+video(?:\s+of)?(?:\s*<br\s*\/?>)?/gi, '')
 }
 
+/** Drop “CLICK HERE FOR PERSONALISED GEMSTONE RECOMMENDATIONS” consultation CTAs. */
+function stripPersonalizedGemCta(html = '') {
+  return String(html || '')
+    .replace(
+      /<p[^>]*>\s*(?:<(?:strong|b|span|em|font)[^>]*>\s*)*<a\b[^>]*>[\s\S]*?CLICK\s+HERE\s+FOR\s+PERSONALI[SZ]ED\s+GEMSTONE\s+RECOMMENDATIONS[\s\S]*?<\/a>\s*(?:<\/(?:strong|b|span|em|font)>\s*)*<\/p>/gi,
+      '',
+    )
+    .replace(
+      /<a\b[^>]*>[\s\S]*?CLICK\s+HERE\s+FOR\s+PERSONALI[SZ]ED\s+GEMSTONE\s+RECOMMENDATIONS[\s\S]*?<\/a>/gi,
+      '',
+    )
+    .replace(
+      /\bCLICK\s+HERE\s+FOR\s+PERSONALI[SZ]ED\s+GEMSTONE\s+RECOMMENDATIONS\b/gi,
+      '',
+    )
+}
+
 /** Replace legacy brand names + outbound legacy-site links in API / CMS copy. */
 export function brandify(text = '') {
   return rewriteLegacyUrls(
     stripYoutube(
-      stripVideoCta(
-        stripReadMore(
-          String(text)
-            .replace(/[a-z0-9._%+-]+@(?:www\.)?rudra-?cent(?:re|er)\.com/gi, 'reetesh.kumar@zeendigital.com')
-            .replace(/Rudra\s*Tattva/gi, 'Gems & Jewels')
-            .replace(/Rudra\s*Centre/gi, 'Gems & Jewels')
-            .replace(/Rudra\s*Center/gi, 'Gems & Jewels')
-            .replace(
-              /Rudraksha\s*Ratna\s*Chakra\s*Therapy\s*(?:\(\s*RRCT\s*\))?/gi,
-              'Gems & Jewels',
-            )
-            .replace(/Rudraksha\s*Ratna\s*Chakra(?:\s*Therapy)?/gi, 'Gems & Jewels')
-            .replace(/Rudraksha\s*Ratna/gi, 'Gems & Jewels')
-            .replace(/\bRRCT\s*experts?\b/gi, 'Panditji')
-            .replace(/\bRRCT\s*specialists?\b/gi, 'Panditji')
-            .replace(/\(\s*RRCT\s*\)/gi, '')
-            .replace(/\bRRCT\b/gi, 'Gems & Jewels')
-            .replace(/\s{2,}/g, ' ')
+      stripPersonalizedGemCta(
+        stripVideoCta(
+          stripReadMore(
+            String(text)
+              .replace(/[a-z0-9._%+-]+@(?:www\.)?rudra-?cent(?:re|er)\.com/gi, 'reetesh.kumar@zeendigital.com')
+              .replace(/Rudra\s*Tattva/gi, 'Gems & Jewels')
+              .replace(/Rudra\s*Centre/gi, 'Gems & Jewels')
+              .replace(/Rudra\s*Center/gi, 'Gems & Jewels')
+              .replace(
+                /Rudraksha\s*Ratna\s*Chakra\s*Therapy\s*(?:\(\s*RRCT\s*\))?/gi,
+                'Gems & Jewels',
+              )
+              .replace(/Rudraksha\s*Ratna\s*Chakra(?:\s*Therapy)?/gi, 'Gems & Jewels')
+              .replace(/Rudraksha\s*Ratna/gi, 'Gems & Jewels')
+              .replace(/\bRRCT\s*experts?\b/gi, 'Panditji')
+              .replace(/\bRRCT\s*specialists?\b/gi, 'Panditji')
+              .replace(/\(\s*RRCT\s*\)/gi, '')
+              .replace(/\bRRCT\b/gi, 'Gems & Jewels')
+              .replace(
+                /\s*You can also follow the cleansing and re-?energizing process mentioned in the benefits section\.?/gi,
+                '',
+              )
+              .replace(/\s{2,}/g, ' ')
+          )
         )
       )
     )
@@ -591,7 +614,12 @@ function cleanCatalogProductName(rawName = '', slug = '') {
   const isYantra = /yantra|meru/i.test(hay)
   const isRudraksha = /rudraksh|mukhi|mala/i.test(hay)
   const isIdol = /idol|murti|statue|goddess|god-statues/i.test(hay)
-  if (isGem) return stripGemstoneCaratCopy(name) || name
+  if (isGem) {
+    let cleaned = stripGemstoneCaratCopy(name) || name
+    // Listing names like "Diamond - 48 Cents" collapse to "Diamond"; prefer Natural when slug says so.
+    if (/^diamond$/i.test(cleaned) && /natural-diamond/i.test(slug)) cleaned = 'Natural Diamond'
+    return cleaned
+  }
   if (isYantra) {
     return name
       .replace(/\s*[-–—]?\s*\d+(?:\.\d+)?\s*(?:["”″']\s*)?[x×]\s*\d+(?:\.\d+)?\s*(?:["”″']\s*)?(?:\s*(?:inches?|inch|cm|mm))?/gi, '')

@@ -34,9 +34,10 @@ export function stripGemstoneCaratCopy(text = '') {
     .replace(/\s*[-–—|(]\s*\d+(?:\.\d+)?(?:\s*to\s*\d+(?:\.\d+)?)?\s*(?:carats?|cts?|cents?|ratti)\b[^)<]*/gi, '')
     .replace(/\b\d+(?:\.\d+)?(?:\s*to\s*\d+(?:\.\d+)?)?\s*(?:carats?|cts?|cents?|ratti)\b/gi, '')
     .replace(/\b(?:carat|ratti)\s*weight\s*:?\s*[^\n<]*/gi, '')
-    .replace(/\bprice\s*\/?\s*carat\s*:?\s*[^\n<]*/gi, '')
+    .replace(/\bprice\s*\/?\s*(?:per\s+)?(?:carats?|cents?)\s*:?\s*[^\n<]*/gi, '')
     .replace(/\(\s*\)/g, '')
     .replace(/\s{2,}/g, ' ')
     .replace(/\s*[-–—|]\s*$/g, '')
+    .replace(/^[-–—|\s]+|[-–—|\s]+$/g, '')
     .trim()
 }
