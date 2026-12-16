@@ -4,6 +4,7 @@ import { blessedAddOnPrice, loadProductPage } from '../api/product'
 import { useCart } from '../context/CartContext'
 import { useWishlist } from '../context/WishlistContext'
 import BuyNowModal from '../components/BuyNowModal'
+import OnDemandRequestModal from '../components/OnDemandRequestModal'
 import ShippingDetailsModal from '../components/ShippingDetailsModal'
 import ShareProduct from '../components/ShareProduct'
 import { CURATED_PUJA_BY_SLUG, PUJA_PRICE_OVERRIDES } from '../data/curatedPujas'
@@ -59,6 +60,7 @@ export default function ProductPage() {
   const [toast, setToast] = useState('')
   const [shippingOpen, setShippingOpen] = useState(false)
   const [buyNowOpen, setBuyNowOpen] = useState(false)
+  const [onDemandOpen, setOnDemandOpen] = useState(false)
   const [shipping, setShipping] = useState(null)
 
   useEffect(() => {
@@ -143,7 +145,8 @@ export default function ProductPage() {
       + selectedBundles.reduce((sum, b) => sum + (Number(b.price) || 0), 0)
   }, [product, productBasePrice, energy, cert, selectedBundles])
 
-  const displayPrice = isPujaProduct ? pujaFixedPrice : productBasePrice
+  // Shown price includes Blessed / cert / add-ons so it updates with selections.
+  const displayPrice = isPujaProduct ? pujaFixedPrice : unitPrice
   const openBoxMeta = useMemo(() => ({
     slug: slugValue,
     mainprodtype: product?.mainprodtype,
@@ -152,7 +155,10 @@ export default function ProductPage() {
     isYantraProduct: Boolean(product?.isYantraProduct),
     openBoxEligible: isPujaProduct ? false : null,
   }), [slugValue, product, isPujaProduct])
-  const showOpenBox = showsOpenBoxDelivery(displayPrice, openBoxMeta)
+  const showOpenBox = showsOpenBoxDelivery(
+    isPujaProduct ? pujaFixedPrice : productBasePrice,
+    openBoxMeta,
+  )
 
   useEffect(() => {
     setActiveImage(0)
@@ -210,7 +216,18 @@ export default function ProductPage() {
     }
   }
 
+  const openOnDemandRequest = () => {
+    if (!canCheckout()) {
+      if (variantMissing()) showToast(`Please select a ${product.variantTypeName}`)
+      else showToast('Unable to request this product')
+      return false
+    }
+    setOnDemandOpen(true)
+    return true
+  }
+
   const handleAddToCart = () => {
+    if (product?.onDemand) return openOnDemandRequest()
     if (!canCheckout()) {
       if (variantMissing()) showToast(`Please select a ${product.variantTypeName}`)
       else showToast('Unable to add this product')
@@ -222,6 +239,10 @@ export default function ProductPage() {
   }
 
   const handleBuyNow = () => {
+    if (product?.onDemand) {
+      openOnDemandRequest()
+      return
+    }
     if (!canCheckout()) {
       if (variantMissing()) showToast(`Please select a ${product.variantTypeName}`)
       else showToast('Unable to buy this product')
@@ -238,16 +259,16 @@ export default function ProductPage() {
     setVariantId(id)
   }
 
+  if (isPujaProduct || state.code === 'PUJA_REMOVED') {
+    return <Navigate to="/" replace />
+  }
+
   if (state.loading) {
     return (
       <section className="pd-section">
         <p className="pd-loading">Loading product…</p>
       </section>
     )
-  }
-
-  if (state.code === 'PUJA_REMOVED') {
-    return <Navigate to="/pujas" replace />
   }
 
   if (state.error || !product) {
@@ -350,6 +371,11 @@ export default function ProductPage() {
                 ₹{displayPrice.toLocaleString('en-IN')}
               </p>
             ) : null}
+            {!isPujaProduct && energy && isBlessedOption(energy) && productBasePrice > 0 ? (
+              <p className="pd-price-note">
+                Includes Blessed +₹{blessedAddOnPrice(productBasePrice).toLocaleString('en-IN')}
+              </p>
+            ) : null}
 
             {isPujaProduct ? (
               <p className="pd-puja-delivery-note">
@@ -368,14 +394,22 @@ export default function ProductPage() {
               </div>
             )}
 
-            {(product.shortDescription || selectedVariant?.descriptionHtml) && (
-              <div
-                className="pd-short-desc"
-                dangerouslySetInnerHTML={{
-                  __html: selectedVariant?.descriptionHtml || product.shortDescription,
-                }}
-              />
-            )}
+            {(() => {
+              // Yantra / Rudraksha / Idols: never surface size/weight-variant meta.
+              const html = (product.isYantraProduct || product.isRudrakshaProduct || product.isIdolProduct)
+                ? (product.shortDescription || '')
+                : (selectedVariant?.descriptionHtml || product.shortDescription || '')
+              const plain = String(html).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+              if (!plain) return null
+              if (/^(?:red|white|black|brown)?\s*\d+(?:\.\d+)?\s*mm$/i.test(plain)) return null
+              if (/^\d+(?:\.\d+)?\s*(?:gm|gms|grams?)$/i.test(plain)) return null
+              return (
+                <div
+                  className="pd-short-desc"
+                  dangerouslySetInnerHTML={{ __html: html }}
+                />
+              )
+            })()}
 
             <div className="pd-details">
               {product.origin && <p><span className="pd-prop">Origin: </span>{product.origin}</p>}
@@ -465,34 +499,48 @@ export default function ProductPage() {
             )}
 
             <div className="pd-actions">
-                <div className="pd-qty-wrap">
-                  <p className="pd-selection-heading">Quantity:</p>
-                  <div className="pd-qty">
-                    <button type="button" className="pd-qty-btn" onClick={() => setQty(q => Math.max(1, q - 1))} aria-label="Decrease quantity">
-                      <i className="fa-solid fa-minus" />
-                    </button>
-                    <input type="text" readOnly value={qty} aria-label="Quantity" />
-                    <button type="button" className="pd-qty-btn" onClick={() => setQty(q => q + 1)} aria-label="Increase quantity">
-                      <i className="fa-solid fa-plus" />
-                    </button>
+                {!product.onDemand && (
+                  <div className="pd-qty-wrap">
+                    <p className="pd-selection-heading">Quantity:</p>
+                    <div className="pd-qty">
+                      <button type="button" className="pd-qty-btn" onClick={() => setQty(q => Math.max(1, q - 1))} aria-label="Decrease quantity">
+                        <i className="fa-solid fa-minus" />
+                      </button>
+                      <input type="text" readOnly value={qty} aria-label="Quantity" />
+                      <button type="button" className="pd-qty-btn" onClick={() => setQty(q => q + 1)} aria-label="Increase quantity">
+                        <i className="fa-solid fa-plus" />
+                      </button>
+                    </div>
                   </div>
-                </div>
+                )}
 
                 <div className="pd-cta-row">
-                  <button
-                    type="button"
-                    className="pd-btn pd-btn-outline"
-                    onClick={handleAddToCart}
-                  >
-                    Add to Cart
-                  </button>
-                  <button
-                    type="button"
-                    className="pd-btn pd-btn-buy"
-                    onClick={handleBuyNow}
-                  >
-                    Buy Now
-                  </button>
+                  {product.onDemand ? (
+                    <button
+                      type="button"
+                      className="pd-btn pd-btn-buy"
+                      onClick={handleBuyNow}
+                    >
+                      Request On Demand
+                    </button>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        className="pd-btn pd-btn-outline"
+                        onClick={handleAddToCart}
+                      >
+                        Add to Cart
+                      </button>
+                      <button
+                        type="button"
+                        className="pd-btn pd-btn-buy"
+                        onClick={handleBuyNow}
+                      >
+                        Buy Now
+                      </button>
+                    </>
+                  )}
                 </div>
               </div>
           </div>
@@ -547,6 +595,12 @@ export default function ProductPage() {
         initialMobile={shipping?.mobile || ''}
         shipping={shipping}
         onClose={() => setBuyNowOpen(false)}
+      />
+
+      <OnDemandRequestModal
+        open={onDemandOpen}
+        productName={product.name}
+        onClose={() => setOnDemandOpen(false)}
       />
     </div>
   )

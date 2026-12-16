@@ -22,7 +22,7 @@ import { getYantraFixedPrice } from '../data/yantraFixedPrices'
 import { getGemstoneFixedPrice } from '../data/gemstoneFixedPrices'
 
 const MAIN_NAV = {
-  1: { label: 'Pujas', to: '/pujas' },
+  1: { label: 'Home', to: '/' },
   2: { label: 'Gemstones', to: '/p/natural-jyotish-gemstones' },
   3: { label: 'Rudraksha', to: '/rudraksha' },
   4: { label: 'Yantras', to: '/yantra' },
@@ -41,7 +41,7 @@ function firstLevelNav(d = {}) {
   if (slug.includes('idol') || slug.includes('god-and-goddess') || /idol|goddess|gods/i.test(name)) {
     return { label: 'Idols', to: '/idols' }
   }
-  if (slug.includes('puja') || /puja/i.test(name)) return { label: 'Pujas', to: '/pujas' }
+  if (slug.includes('puja') || /puja/i.test(name)) return { label: 'Home', to: '/' }
   if (name) {
     const fallback = MAIN_NAV[Number(d.mainprodtype)]
     return { label: name, to: fallback?.to || `/${String(d.first_level_slug || '').replace(/^\//, '')}` }
@@ -65,6 +65,8 @@ function sanitizeProductHtml(html = '') {
   const blockLabels = [
     'Dimension\\s+of\\s+Box',
     'Dimensions\\s+of\\s+Box',
+    'Dimension\\s+of\\s+(?:the\\s+)?Yantra',
+    'Dimension\\s+of\\s+(?:the\\s+)?Frame',
     'Base\\s*Dimension',
     'Base\\s*Dimensions',
     'Weight\\s+of\\s+Set',
@@ -105,6 +107,10 @@ function sanitizeProductHtml(html = '') {
     'Quality',
     'Colors?',
     'Colours?',
+    'Color\\s*Grade',
+    'Colour\\s*Grade',
+    'Clarity\\s*Grade',
+    'Cut\\s*Grade',
     'Shape',
     'Cut',
     'Luster',
@@ -112,6 +118,20 @@ function sanitizeProductHtml(html = '') {
     'Origin',
     'Treatment',
     'Clarity',
+    'Measurements?',
+    'Measurement',
+    'Polish',
+    'Symmetry',
+    'Fluorescence',
+    'Fluoroscence',
+    'Cents?',
+    'Cent',
+    'Carats?',
+    'Table\\s*%?',
+    'Depth\\s*%?',
+    'Girdle',
+    'Culet',
+    'Comments?',
     'Design',
     'Available\\s*Quantity',
     'Availability',
@@ -211,7 +231,20 @@ function sanitizeProductHtml(html = '') {
   out = out.replace(/\bLust(?:er|re)\s*:\s*[^\n<]*/gi, '')
   out = out.replace(/\bOrigin\s*:\s*[^\n<]*/gi, '')
   out = out.replace(/\bTreatment\s*:\s*[^\n<]*/gi, '')
-  out = out.replace(/\bClarity\s*:\s*[^\n<]*/gi, '')
+  out = out.replace(/\bClarity(?:\s*Grade)?\s*:\s*[^\n<]*/gi, '')
+  out = out.replace(/\bColou?r\s*Grade\s*:\s*[^\n<]*/gi, '')
+  out = out.replace(/\bCut\s*Grade\s*:\s*[^\n<]*/gi, '')
+  out = out.replace(/\bMeasurements?\s*:\s*[^\n<]*/gi, '')
+  out = out.replace(/\bPolish\s*:\s*[^\n<]*/gi, '')
+  out = out.replace(/\bSymmetry\s*:\s*[^\n<]*/gi, '')
+  out = out.replace(/\bFluor(?:e|o)scence\s*:\s*[^\n<]*/gi, '')
+  out = out.replace(/\bCents?\s*:\s*[^\n<]*/gi, '')
+  out = out.replace(/\bCarats?\s*:\s*[^\n<]*/gi, '')
+  out = out.replace(/\bTable\s*%?\s*:\s*[^\n<]*/gi, '')
+  out = out.replace(/\bDepth\s*%?\s*:\s*[^\n<]*/gi, '')
+  out = out.replace(/\bGirdle\s*:\s*[^\n<]*/gi, '')
+  out = out.replace(/\bCulet\s*:\s*[^\n<]*/gi, '')
+  out = out.replace(/\bComments?\s*:\s*[^\n<]*/gi, '')
   out = out.replace(/\bDesign\s*:\s*[^\n<]*/gi, '')
   out = out.replace(/\bPrice\s*per\s*\.?\s*/gi, '')
   out = out.replace(/\bPrice\s*Per\s*\.?\s*/gi, '')
@@ -222,6 +255,50 @@ function sanitizeProductHtml(html = '') {
     '',
   )
   out = out.replace(/<(?:strong|b)[^>]*>\s*\.\s*<\/(?:strong|b)>/gi, '')
+  // Gem certificate / grading rows — HTML is often malformed, so match labels loosely.
+  {
+    const gemCertLabels = [
+      'Measurements?',
+      'Measurement',
+      'Polish',
+      'Symmetry',
+      'Fluorescence',
+      'Fluoroscence',
+      'Cents?',
+      'Cent',
+      'Carats?',
+      'Carat(?:\\s*Weight)?',
+      'Color\\s*Grade',
+      'Colour\\s*Grade',
+      'Clarity(?:\\s*Grade)?',
+      'Cut\\s*Grade',
+      'Table\\s*%?',
+      'Depth\\s*%?',
+      'Girdle',
+      'Culet',
+      'Comments?',
+    ]
+    for (const label of gemCertLabels) {
+      out = out.replace(
+        new RegExp(
+          `(?:<br\\s*/?>\\s*)*` +
+            `(?:<(?:strong|b|span|em|font)[^>]*>\\s*)*` +
+            `${label}\\s*:?\\s*` +
+            `(?:</(?:strong|b|span|em|font)>\\s*)*` +
+            `[\\s\\S]*?` +
+            `(?=(?:<br\\s*/?>)|(?:<(?:strong|b)\\b)|(?:</p>)|(?:<h[1-6]\\b)|$)`,
+          'gi',
+        ),
+        '',
+      )
+      out = out.replace(new RegExp(`\\b${label}\\s*:`, 'gi'), '')
+    }
+    // Drop orphan "Description:" headers left after certificate rows are removed.
+    out = out.replace(
+      /(?:<(?:strong|b|span|em|font)[^>]*>\s*)*Description\s*:?\s*(?:<\/(?:strong|b|span|em|font)>\s*)*/gi,
+      '',
+    )
+  }
   // Bare leftover box-dimension fragments like "6.4 (H) x" / "1.3 (W) inches"
   out = out.replace(/\b\d+(?:\.\d+)?\s*\(\s*[HWDLhwdlBb]\s*\)\s*[x×]\s*/gi, '')
   out = out.replace(
@@ -275,7 +352,40 @@ function sanitizeProductHtml(html = '') {
   return out
 }
 
-/** Rudraksha only: drop leftover size/circumference lines; force any mm mention to 10 mm. */
+/** Strip idol weight mentions (e.g. 40 gms, 18 gms, Select Weight). */
+function stripIdolWeightCopy(text = '') {
+  let out = String(text || '')
+  out = out.replace(/\b(?:Approx\.?\s*)?Weight\s*(?:of\s+(?:the\s+)?(?:Idol|Murti|Statue|Set))?\s*:?\s*[^\n<]*/gi, '')
+  out = out.replace(/\b\d+(?:\.\d+)?\s*(?:gm|gms|grams?|kg|kgs)\b/gi, '')
+  out = out.replace(/\(\s*\)/g, '')
+  out = out.replace(/\s*[-–—|]\s*$/g, '')
+  out = out.replace(/\s{2,}/g, ' ')
+  return out.trim()
+}
+
+/** Strip yantra size / dimension mentions (e.g. 6 x 6, 5.75", inches). */
+function stripYantraSizeCopy(text = '') {
+  let out = String(text || '')
+  out = out.replace(/\bDimension(?:s)?\s*(?:of\s+(?:the\s+)?(?:Yantra|Frame|Box))?\s*:?\s*/gi, '')
+  out = out.replace(
+    /\d+(?:\.\d+)?\s*(?:["”″']\s*)?[x×]\s*\d+(?:\.\d+)?(?:\s*(?:["”″']\s*)?(?:\(\s*[HWDLhwdl]\s*\))?)?(?:\s*[x×]\s*\d+(?:\.\d+)?(?:\s*(?:["”″']\s*)?(?:\(\s*[HWDLhwdl]\s*\))?)?)?\s*(?:inches?|inch|cm|mm)?/gi,
+    '',
+  )
+  out = out.replace(
+    /\b\d+(?:\.\d+)?\s*(?:["”″']\s*)?(?:\(\s*[HWDLhwdl]\s*\))?\s*(?:inches?|inch|cm|mm)\b/gi,
+    '',
+  )
+  out = out.replace(/\b\d+(?:\.\d+)?\s*["”″']/g, '')
+  // Leftovers like "6 x" / "5.75" after Weight/Dimension labels were stripped
+  out = out.replace(/\b\d+(?:\.\d+)?\s*[x×]\s*(?=(?:Weight\b|<|$))/gi, '')
+  out = out.replace(/\bSize\s*:?\s*/gi, '')
+  out = out.replace(/\(\s*\)/g, '')
+  out = out.replace(/\s*[-–—|]\s*$/g, '')
+  out = out.replace(/\s{2,}/g, ' ')
+  return out.trim()
+}
+
+/** Rudraksha: drop size / color-size lines (e.g. Red 10 mm) — never surface mm sizes. */
 function normalizeRudrakshaSizeCopy(html = '') {
   let out = String(html || '')
   out = out.replace(
@@ -285,11 +395,19 @@ function normalizeRudrakshaSizeCopy(html = '') {
   out = out.replace(/\bLength\s*\(\s*Circumference\s*\)\s*:?\s*[^\n<]*/gi, '')
   out = out.replace(/\b(?:Rudraksha\s+)?Bead\s*Size\s*:?\s*[^\n<]*/gi, '')
   out = out.replace(/\bNo(?:\s*umber)?\s+of\s+Beads\s*:?\s*[^\n<]*/gi, '')
-  out = out.replace(/\bRudraksha\s*\d+(?:\.\d+)?\s*mm\b/gi, 'Rudraksha 10 mm')
-  out = out.replace(/([-\s])\d+(?:\.\d+)?\s*mm\b/gi, '$110 mm')
-  out = out.replace(/\b\d+(?:\.\d+)?\s*mm\b/gi, '10 mm')
+  out = out.replace(/\bColou?rs?\s*:?\s*[^\n<]*/gi, '')
+  // "Red 10 mm" / "Red Sandal 8 mm" style leftovers
+  out = out.replace(
+    /\b(?:Red|White|Black|Brown|Yellow|Green|Blue|Orange)\s+(?:Sandal(?:wood)?\s+)?\d+(?:\.\d+)?(?:\s*to\s*\d+(?:\.\d+)?)?\s*mm\b/gi,
+    '',
+  )
+  out = out.replace(/\bRudraksha\s*\d+(?:\.\d+)?(?:\s*to\s*\d+(?:\.\d+)?)?\s*mm\b/gi, 'Rudraksha')
+  out = out.replace(/\b\d+(?:\.\d+)?(?:\s*to\s*\d+(?:\.\d+)?)?\s*mm\b/gi, '')
+  out = out.replace(/\(\s*\)/g, '')
+  out = out.replace(/\s*[-–—|]\s*$/g, '')
+  out = out.replace(/\s{2,}/g, ' ')
   out = out.replace(/<p[^>]*>\s*(?:&nbsp;|\s|<br\s*\/?>)*<\/p>/gi, '')
-  return out
+  return out.trim()
 }
 
 function formatInr(value) {
@@ -491,16 +609,31 @@ export async function loadProductPage(slugValue) {
     || d.product_name
     || d.mainheadingtext
     || 'Product'
+  const mainType = Number(d.mainprodtype || info.mainprodtype)
   const productName = brandify(
-    Number(d.mainprodtype || info.mainprodtype) === 4
-      ? String(rawProductName)
-          .replace(/\s*[-–—]?\s*\d+(?:\.\d+)?\s*(?:gm|gms|grams?|kg|mm|cm|inch(?:es)?)\b/gi, '')
+    mainType === 4
+      ? stripYantraSizeCopy(
+        String(rawProductName)
+          .replace(/\s*[-–—]?\s*\d+(?:\.\d+)?\s*(?:gm|gms|grams?|kg|mm|cm|inch(?:es)?|["”″'])\b/gi, '')
+          .replace(/\s*[-–—]?\s*\d+(?:\.\d+)?\s*(?:["”″']\s*)?[x×]\s*\d+(?:\.\d+)?\s*(?:["”″']\s*)?/gi, '')
           .replace(/\s{2,}/g, ' ')
-          .trim() || rawProductName
-      : gemDisplay
+          .trim(),
+      ) || rawProductName
+      : isRudrakshaProduct
+        ? String(rawProductName)
+            .replace(/\b(?:Red|White|Black|Brown|Yellow)\s+(?:Sandal(?:wood)?\s+)?\d+(?:\.\d+)?(?:\s*to\s*\d+(?:\.\d+)?)?\s*mm\b/gi, '')
+            .replace(/\s*[-–—]?\s*\d+(?:\.\d+)?(?:\s*to\s*\d+(?:\.\d+)?)?\s*mm\b/gi, '')
+            .replace(/\s{2,}/g, ' ')
+            .trim() || rawProductName
+      : gemDisplay || mainType === 2
         ? stripGemstoneCaratCopy(rawProductName) || rawProductName
         : rawProductName
   )
+  // Keep breadcrumb current page in sync with the cleaned product title.
+  if (crumbs.length) {
+    const last = crumbs[crumbs.length - 1]
+    if (last && !last.to) last.label = productName
+  }
   const gemstoneLocalImg = getGemstoneProductImage(productSlug)
   const yantraLocalImg = getYantraProductImage(productSlug)
   const pujaLocalImg = getPujaProductImage(productSlug)
@@ -579,7 +712,7 @@ export async function loadProductPage(slugValue) {
     }),
   )
 
-  // Yantras: always 6" x 6" only. Hide size picker. Prefer Only Yantra over framed options.
+  // Yantras: lock to a single SKU, hide size picker, never mention dimensions.
   const isYantraProduct = Boolean(yantraLocalImg) || Number(d.mainprodtype || info.mainprodtype) === 4
   const isIdolProduct = Boolean(idolLocalImg)
     || /idol|statue|murti|god-statues|bronze-idol|silver-idol/i.test(productSlug)
@@ -605,14 +738,16 @@ export async function loadProductPage(slugValue) {
     const onlyYantra = pool.find(v => /only\s*yantra/i.test(String(v.label || v.name || '')))
     const chosen = sixBySix || onlyYantra || pool[0]
     if (chosen) {
+      const cleanYantraHtml = stripYantraSizeCopy(
+        sanitizeProductHtml(chosen.descriptionHtml || ''),
+      )
       variants = [{
         ...chosen,
-        label: sixBySix || isSixBySix(chosen.label) || isSixBySix(chosen.name)
-          ? '6" x 6"'
-          : (isSixteenBySixteen(chosen.label) || isSixteenBySixteen(chosen.name) ? '6" x 6"' : chosen.label),
-        typeName: 'Size',
-        // Never surface stock/qty copy from legacy catalogue variants.
-        descriptionHtml: sanitizeProductHtml(chosen.descriptionHtml || ''),
+        label: productName,
+        name: productName,
+        typeName: 'Option',
+        // Never surface size / dimension copy for yantras.
+        descriptionHtml: cleanYantraHtml,
       }]
       autoSelectVariant = true
       hideVariantPicker = true
@@ -621,18 +756,41 @@ export async function loadProductPage(slugValue) {
       hideVariantPicker = true
     }
   } else if (isRudrakshaProduct) {
-    // Rudraksha: always lock to 10 mm — never offer 8 / 12 mm or other bead sizes.
+    // Rudraksha: lock to one SKU, hide size picker, never show mm / "Red 10 mm" copy.
     const isTenMm = (label = '') => /(?:^|[^0-9.])10\s*mm\b/i.test(String(label))
     const tenMm = collapsedVariants.find(v => isTenMm(v.label) || isTenMm(v.name))
       || collapsedVariants.find(v => /\b10\s*mm\b/i.test(String(v.name || '')))
       || collapsedVariants[0]
     if (tenMm) {
+      const cleanName = String(tenMm.name || productName)
+        .replace(/\s*[-–—]?\s*\d+(?:\.\d+)?(?:\s*to\s*\d+(?:\.\d+)?)?\s*mm\b/gi, '')
+        .replace(/\b(?:Red|White|Black|Brown)\s+(?:Sandal(?:wood)?)?\s*$/i, '')
+        .replace(/\s{2,}/g, ' ')
+        .trim() || productName
       variants = [{
         ...tenMm,
-        label: '10 mm',
-        typeName: 'Bead Size',
-        name: String(tenMm.name || productName).replace(/\b\d+(?:\.\d+)?\s*mm\b/gi, '10 mm'),
+        label: cleanName,
+        typeName: 'Option',
+        name: cleanName,
         descriptionHtml: normalizeRudrakshaSizeCopy(tenMm.descriptionHtml || ''),
+      }]
+      autoSelectVariant = true
+      hideVariantPicker = true
+    } else {
+      hideVariantPicker = true
+    }
+  } else if (isIdolProduct) {
+    // Idols: lock to one SKU, hide "Select Weight" (40 gms / 18 gms, etc.).
+    const chosen = collapsedVariants[0]
+    if (chosen) {
+      variants = [{
+        ...chosen,
+        label: productName,
+        name: productName,
+        typeName: 'Option',
+        descriptionHtml: stripIdolWeightCopy(
+          sanitizeProductHtml(chosen.descriptionHtml || ''),
+        ),
       }]
       autoSelectVariant = true
       hideVariantPicker = true
@@ -795,6 +953,14 @@ export async function loadProductPage(slugValue) {
     shortRaw = normalizeRudrakshaSizeCopy(shortRaw)
     longRaw = normalizeRudrakshaSizeCopy(longRaw)
   }
+  if (isYantraProduct) {
+    shortRaw = stripYantraSizeCopy(shortRaw)
+    longRaw = stripYantraSizeCopy(longRaw)
+  }
+  if (isIdolProduct) {
+    shortRaw = stripIdolWeightCopy(shortRaw)
+    longRaw = stripIdolWeightCopy(longRaw)
+  }
   // Rudraksha / catalogue: keep Description content-only — drop certificate /
   // illustration notes that are not part of the editorial description.
   const shortPlain = shortRaw.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
@@ -847,10 +1013,14 @@ export async function loadProductPage(slugValue) {
     }
   }
 
+  const displayName = isIdolProduct
+    ? (stripIdolWeightCopy(productName) || productName)
+    : productName
+
   return {
     id: d.id || d.product_id,
     slug: slugValue,
-    name: productName,
+    name: displayName,
     code: d.product_code || '',
     price: basePrice,
     priceLabel: range.label,

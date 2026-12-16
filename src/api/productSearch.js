@@ -1,6 +1,7 @@
 /** Client-side product name search against a compact static index. */
 
 import { isLiveSearchProduct } from '../data/liveSearchAllowlist.js'
+import { stripGemstoneCaratCopy } from '../data/gemstoneBuy.js'
 
 let indexPromise = null
 let indexCache = null
@@ -69,5 +70,10 @@ export async function searchProductsByName(query = '', limit = 12) {
   }
 
   scored.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name))
-  return scored.slice(0, limit).map(({ name, slug, to }) => ({ name, slug, to }))
+  return scored.slice(0, limit).map(({ name, slug, to }) => {
+    const cleaned = /carats?|cents?|ratti|diamond|gemstone|sapphire|heera/i.test(`${name} ${slug}`)
+      ? (stripGemstoneCaratCopy(name) || name)
+      : name
+    return { name: cleaned, slug, to }
+  })
 }

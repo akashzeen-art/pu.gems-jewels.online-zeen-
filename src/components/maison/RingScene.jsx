@@ -127,7 +127,7 @@ function SceneContent({ gold, diamondShape, reducedMotion, onPhaseChange }) {
         size={1.4}
         speed={0.22}
         opacity={0.32}
-        color="#D4AF37"
+        color="#2e6b9e"
       />
 
       {phase === PHASE.HAND && (
@@ -173,7 +173,7 @@ function LoaderFallback() {
   return (
     <mesh>
       <sphereGeometry args={[0.14, 16, 16]} />
-      <meshStandardMaterial color="#D4AF37" emissive="#D4AF37" emissiveIntensity={0.45} />
+      <meshStandardMaterial color="#2e6b9e" emissive="#2e6b9e" emissiveIntensity={0.45} />
     </mesh>
   )
 }

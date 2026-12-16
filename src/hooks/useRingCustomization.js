@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 
 export const GOLD_FINISHES = [
-  { id: 'yellow', label: 'Yellow Gold', color: '#D4AF37', metal: '#C9A227' },
+  { id: 'yellow', label: 'Yellow Gold', color: '#2e6b9e', metal: '#C9A227' },
   { id: 'white', label: 'White Gold', color: '#E8E6E3', metal: '#D8D6D2' },
   { id: 'rose', label: 'Rose Gold', color: '#B76E79', metal: '#A85C68' },
 ]

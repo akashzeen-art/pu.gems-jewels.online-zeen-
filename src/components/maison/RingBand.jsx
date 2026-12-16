@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import * as THREE from 'three'
 
 export default function RingBand({
-  color = '#D4AF37',
+  color = '#2e6b9e',
   metal = '#C9A227',
   position = [0, 0, 0],
   rotation = [Math.PI / 2, 0, 0],

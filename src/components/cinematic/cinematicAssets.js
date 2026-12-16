@@ -20,7 +20,7 @@ export const CINEMATIC_ROUTES = {
   gemstones: '/p/natural-jyotish-gemstones',
   yantras: '/yantra',
   idols: '/idols',
-  pujas: '/pujas',
+  pujas: '/',
 }
 
 export const FINAL_COLLECTIONS = [
@@ -29,12 +29,6 @@ export const FINAL_COLLECTIONS = [
     label: 'Rudraksha',
     img: CINEMATIC_ASSETS.rudraksha,
     to: CINEMATIC_ROUTES.rudraksha,
-  },
-  {
-    key: 'pujas',
-    label: 'Pujas',
-    img: CINEMATIC_ASSETS.puja,
-    to: CINEMATIC_ROUTES.pujas,
   },
   {
     key: 'gemstones',

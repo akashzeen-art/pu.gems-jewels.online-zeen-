@@ -165,7 +165,20 @@ export function CartProvider({ children }) {
     if (!nextChoice) return
     setItems((prev) => prev.map((p) => {
       if (p.lineKey !== lineKey) return p
-      const base = p.baseUnitPrice > 0 ? p.baseUnitPrice : p.unitPrice
+      // Prefer stored base; if missing, peel Blessed add-on off the current unit price.
+      let base = toMoney(p.baseUnitPrice)
+      if (!(base > 0)) {
+        const current = toMoney(p.unitPrice)
+        if (p.energyChoice === 'blessed') {
+          const as1000 = current - 1000
+          const as500 = current - 500
+          if (as1000 >= 0 && blessedAddOnPrice(as1000) === 1000) base = as1000
+          else if (as500 >= 0 && blessedAddOnPrice(as500) === 500) base = as500
+          else base = Math.max(0, current - 1000)
+        } else {
+          base = current
+        }
+      }
       const add = energyAddOnForChoice(base, nextChoice)
       const label = energyOptionLabelForChoice(base, nextChoice)
       const options = stripEnergyOptions(p.options)

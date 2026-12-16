@@ -46,7 +46,7 @@ function GemstoneRingWorld({ progressRef, reducedMotion, mobile }) {
   return (
     <group>
       <group ref={ring} position={[-2.5, -0.9, 0]}>
-        <RingBand color="#d4af37" metal="#c9a227" rotation={[Math.PI / 2, 0, 0]} />
+        <RingBand color="#2e6b9e" metal="#c9a227" rotation={[Math.PI / 2, 0, 0]} />
         <group position={[0, 0.52, 0]} scale={0.85}>
           <Diamond shape="round" position={[0, 0, 0]} spin={0} float={false} />
         </group>

@@ -149,10 +149,23 @@ export default function CartPage() {
                   {showOpenBox ? (
                     <p className="pd-open-box-note pd-open-box-note--cart">{OPEN_BOX_DELIVERY_TEXT}</p>
                   ) : null}
-
-                  <div className="pd-qty-wrap pd-cart-qty">
-                    <p className="pd-selection-heading">Quantity</p>
-                    <div className="pd-qty">
+                </div>
+                <div className="pd-cart-side">
+                  {lineTotal > 0 ? (
+                    <p className="pd-cart-price">₹{lineTotal.toLocaleString('en-IN')}</p>
+                  ) : null}
+                  {Number(item.unitPrice) > 0 && (Number(item.quantity) || 1) > 1 ? (
+                    <p className="pd-cart-unit">
+                      ₹{Number(item.unitPrice).toLocaleString('en-IN')} × {Number(item.quantity) || 1}
+                    </p>
+                  ) : null}
+                  {item.energyChoice === 'blessed' && blessedAdd > 0 ? (
+                    <p className="pd-cart-unit">
+                      Includes Blessed +₹{blessedAdd.toLocaleString('en-IN')}
+                    </p>
+                  ) : null}
+                  <div className="pd-cart-side-actions">
+                    <div className="pd-qty pd-cart-qty-control" aria-label="Quantity">
                       <button
                         type="button"
                         className="pd-qty-btn"
@@ -176,13 +189,6 @@ export default function CartPage() {
                         <i className="fa-solid fa-plus" />
                       </button>
                     </div>
-                  </div>
-                </div>
-                <div className="pd-cart-side">
-                  {lineTotal > 0 ? (
-                    <p className="pd-cart-price">₹{lineTotal.toLocaleString('en-IN')}</p>
-                  ) : null}
-                  <div className="pd-cart-side-actions">
                     <ShareProduct slug={item.slug} title={item.name} />
                     <button
                       type="button"

@@ -208,7 +208,6 @@ export const pujasDropdown = {
 
 export const navLinks = [
   { to: '/rudraksha', label: 'Rudraksha', dropdown: rudrakshaDropdown },
-  { to: '/pujas', label: "PUJA's", dropdown: pujasDropdown },
   { to: '/p/natural-jyotish-gemstones', label: 'Gemstones', dropdown: gemstonesDropdown },
   { to: '/idols', label: 'Idols', dropdown: idolsDropdown },
   { to: '/yantra', label: 'Yantras', dropdown: yantraDropdown },

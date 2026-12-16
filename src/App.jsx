@@ -38,7 +38,7 @@ export default function App() {
           <Route path="/gemstones" element={<Navigate to="/p/natural-jyotish-gemstones" replace />} />
           <Route path="/yantra" element={<MainCategoryPage type="yantra" />} />
           <Route path="/idols" element={<MainCategoryPage type="idols" />} />
-          <Route path="/pujas" element={<MainCategoryPage type="pujas" />} />
+          <Route path="/pujas/*" element={<Navigate to="/" replace />} />
           <Route path="/consultation/*" element={<Navigate to="/" replace />} />
 
           <Route path="/c/*" element={<CatalogPage prefix="c" />} />
@@ -55,7 +55,6 @@ export default function App() {
           <Route path="/gemstones/:rest" element={<Navigate to="/gemstones" replace />} />
           <Route path="/yantra/:rest" element={<Navigate to="/yantra" replace />} />
           <Route path="/idols/:rest" element={<Navigate to="/idols" replace />} />
-          <Route path="/pujas/:rest" element={<Navigate to="/pujas" replace />} />
         </Routes>
         <Footer />
       </AuthProvider>

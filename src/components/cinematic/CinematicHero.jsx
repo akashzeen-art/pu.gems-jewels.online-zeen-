@@ -64,7 +64,7 @@ function HeroStage({ reducedMotion, mobile }) {
 
 const TRUST_ITEMS = [
   'Authentic & Certified',
-  'Energised by Pandits',
+  'Vedic Energised',
   'Worldwide Shipping',
   '25+ Years of Trust',
 ]

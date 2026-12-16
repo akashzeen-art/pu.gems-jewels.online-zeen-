@@ -4,7 +4,7 @@ import { FINAL_COLLECTIONS } from './cinematicAssets'
 
 const WHY_ITEMS = [
   { icon: 'fa-certificate', label: 'Lab Certified', sub: 'Every gemstone verified' },
-  { icon: 'fa-om', label: 'Vedic Energised', sub: 'Rituals by expert pandits' },
+  { icon: 'fa-om', label: 'Vedic Energised', sub: 'Blessed with sacred rituals' },
   { icon: 'fa-globe', label: 'Ships Worldwide', sub: 'Secure & insured delivery' },
   { icon: 'fa-star', label: '25+ Years Trust', sub: 'Serving since 1997' },
 ]
@@ -45,7 +45,7 @@ export default function FinalCollections() {
           Explore Our Divine Collections
         </motion.h2>
         <p className="cin-subtitle cin-final-lead">
-          Handpicked Rudraksha, natural Jyotish gemstones, sacred yantras, idols and pujas — continue into the catalogue.
+          Handpicked Rudraksha, natural Jyotish gemstones, sacred yantras and idols — continue into the catalogue.
         </p>
 
         <div className="cin-final-grid">

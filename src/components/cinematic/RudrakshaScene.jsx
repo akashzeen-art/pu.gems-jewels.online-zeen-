@@ -55,7 +55,7 @@ function RudrakshaWorld({ progressRef, mobile }) {
           <ProductBillboard src={s.src} width={s.width} floatAmp={0.03} emissive={0.05} />
         </group>
       ))}
-      <FloatingParticles count={mobile ? 20 : 40} color="#e0c078" />
+      <FloatingParticles count={mobile ? 20 : 40} color="#7eb8e8" />
     </group>
   )
 }

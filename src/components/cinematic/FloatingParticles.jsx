@@ -4,7 +4,7 @@ import * as THREE from 'three'
 
 export default function FloatingParticles({
   count = 80,
-  color = '#d4af37',
+  color = '#2e6b9e',
   radius = 4.5,
   speed = 0.12,
 }) {

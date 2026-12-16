@@ -7,8 +7,6 @@ const TOPICS = [
   { id: 'gemstones', label: 'Gemstones', line: 'I am looking for gemstones.' },
   { id: 'yantras', label: 'Yantras', line: 'I am looking for Yantras.' },
   { id: 'idols', label: 'Idols', line: 'I am looking for idols.' },
-  { id: 'pujas', label: 'Pujas', line: 'I am looking for a puja.' },
-  { id: 'pandit', label: 'Talk to Panditji', line: 'I would like to talk to Panditji.' },
   { id: 'order', label: 'Order or delivery', line: 'I need help with my order or delivery.' },
   { id: 'other', label: 'Something else', line: 'I have a question.' },
 ]

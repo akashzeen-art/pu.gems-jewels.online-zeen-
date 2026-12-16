@@ -30,6 +30,7 @@ import { getGemstoneFixedPrice } from '../data/gemstoneFixedPrices'
 import {
   getGemstoneBuyRedirect,
   mapGemstoneChildrenToBuy,
+  stripGemstoneCaratCopy,
 } from '../data/gemstoneBuy'
 import { BRAND_LOGO } from '../data/brand'
 
@@ -68,7 +69,7 @@ const MAIN_TYPE = {
 }
 
 const MAIN_NAV = {
-  1: { label: 'Pujas', to: '/pujas' },
+  1: { label: 'Home', to: '/' },
   2: { label: 'Gemstones', to: '/p/natural-jyotish-gemstones' },
   3: { label: 'Rudraksha', to: '/rudraksha' },
   4: { label: 'Yantras', to: '/yantra' },
@@ -250,7 +251,7 @@ export function mapLegacyPath(rawPath = '/') {
   if (/^\/gemstones?(\/|$)/i.test(clean)) return '/p/natural-jyotish-gemstones'
   if (/^\/yantras?(\/|$)/i.test(clean)) return '/yantra'
   if (/^\/idols?(\/|$)/i.test(clean)) return '/idols'
-  if (/^\/pujas?(\/|$)/i.test(clean)) return '/pujas'
+  if (/^\/pujas?(\/|$)/i.test(clean)) return '/'
 
   if (/^\/articles(\/|$)/i.test(clean)) {
     const slug = lower.replace(/^\/articles\/?/, '')
@@ -258,7 +259,7 @@ export function mapLegacyPath(rawPath = '/') {
     if (/yantra/.test(slug)) return '/yantra'
     if (/rudraksha/.test(slug)) return '/rudraksha'
     if (/gem/.test(slug)) return '/p/natural-jyotish-gemstones'
-    if (/puja|pooja/.test(slug)) return '/pujas'
+    if (/puja|pooja/.test(slug)) return '/'
     if (/idol|murti|god|goddess|deity|shiva|vishnu|ganesh|laxmi|lakshmi|durga|kali|hanuman|krishna|rama/.test(slug)) {
       return '/idols'
     }
@@ -429,9 +430,10 @@ function mapProduct(item) {
   }
 
   const slug = item.slug_value ? `/${item.slug_value}` : '#'
+  const rawName = item.product_name || item.name || 'Product'
   return {
     id: item.product_id || item.id,
-    name: brandify(item.product_name || item.name || 'Product'),
+    name: brandify(cleanCatalogProductName(rawName, item.slug_value || slug)),
     sku: item.product_code || '',
     img: item.image || BRAND_LOGO,
     price,
@@ -492,7 +494,7 @@ function mapIntro(intro, fallbackTitle) {
     if (slug.includes('gemstone') || slug.includes('jyotish') || slug.includes('ratna-vedic')) return '/p/natural-jyotish-gemstones'
     if (slug.includes('yantra')) return '/yantra'
     if (slug.includes('idol') || slug.includes('god')) return '/idols'
-    if (slug.includes('puja')) return '/pujas'
+    if (slug.includes('puja')) return '/'
     return MAIN_NAV[Number(intro.mainprodtype)]?.to
   }
 
@@ -579,6 +581,40 @@ function applyLocalFilters(products = [], filters = {}) {
   return list
 }
 
+function cleanCatalogProductName(rawName = '', slug = '') {
+  const name = String(rawName || 'Product')
+  const hay = `${name} ${slug}`
+  const isGem =
+    /carats?|cents?|ratti|sapphire|emerald|ruby|diamond|gomed|pearl|coral|topaz|cats?-?eye|heera|neelam|pukhraj|manik|gemstone|buy\//i.test(
+      hay,
+    )
+  const isYantra = /yantra|meru/i.test(hay)
+  const isRudraksha = /rudraksh|mukhi|mala/i.test(hay)
+  const isIdol = /idol|murti|statue|goddess|god-statues/i.test(hay)
+  if (isGem) return stripGemstoneCaratCopy(name) || name
+  if (isYantra) {
+    return name
+      .replace(/\s*[-–—]?\s*\d+(?:\.\d+)?\s*(?:["”″']\s*)?[x×]\s*\d+(?:\.\d+)?\s*(?:["”″']\s*)?(?:\s*(?:inches?|inch|cm|mm))?/gi, '')
+      .replace(/\s*[-–—]?\s*\d+(?:\.\d+)?\s*(?:inches?|inch|cm|mm|["”″'])\b/gi, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim() || name
+  }
+  if (isRudraksha) {
+    return name
+      .replace(/\b(?:Red|White|Black|Brown|Yellow)\s+(?:Sandal(?:wood)?\s+)?\d+(?:\.\d+)?(?:\s*to\s*\d+(?:\.\d+)?)?\s*mm\b/gi, '')
+      .replace(/\s*[-–—]?\s*\d+(?:\.\d+)?(?:\s*to\s*\d+(?:\.\d+)?)?\s*mm\b/gi, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim() || name
+  }
+  if (isIdol) {
+    return name
+      .replace(/\s*[-–—]?\s*\d+(?:\.\d+)?\s*(?:gm|gms|grams?|kg|kgs)\b/gi, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim() || name
+  }
+  return name
+}
+
 function normalizeLocalProduct(item) {
   if (!item) return null
   if (item.to || item.sku != null || item.priceLabel != null) {
@@ -594,7 +630,7 @@ function normalizeLocalProduct(item) {
     return withFixedCataloguePrice(
       {
         ...item,
-        name: brandify(item.name || 'Product'),
+        name: brandify(cleanCatalogProductName(item.name || 'Product', slug)),
         to,
         img: localImg || item.img || item.image || BRAND_LOGO,
         image: localImg || item.image || item.img || BRAND_LOGO,

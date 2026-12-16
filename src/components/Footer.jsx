@@ -15,7 +15,7 @@ export default function Footer() {
         <div className="footer-brand">
           <img src={BRAND_LOGO} alt="Gems & Jewels" onError={onBrandLogoFallback} />
           <p>
-            Authentic Rudraksha, gemstones, yantras, idols and Vedic puja services —
+            Authentic Rudraksha, gemstones, yantras and idols —
             guided by tradition and care.
           </p>
         </div>
@@ -28,7 +28,6 @@ export default function Footer() {
               <li><Link to="/p/natural-jyotish-gemstones">Gemstones</Link></li>
               <li><Link to="/yantra">Yantras</Link></li>
               <li><Link to="/idols">Idols</Link></li>
-              <li><Link to="/pujas">Pujas</Link></li>
             </ul>
           </div>
           <div className="footer-col">

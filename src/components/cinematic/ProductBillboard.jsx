@@ -64,7 +64,7 @@ export default function ProductBillboard({
 
       <mesh position={[0, 0, -0.03]}>
         <ringGeometry args={[imageRadius * 1.02, radius * 1.02, 64]} />
-        <meshBasicMaterial color="#d4af37" transparent opacity={0.9} />
+        <meshBasicMaterial color="#2e6b9e" transparent opacity={0.9} />
       </mesh>
 
       <mesh position={[0, 0, 0]}>

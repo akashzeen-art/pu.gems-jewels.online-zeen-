@@ -191,9 +191,9 @@ export default function CatalogPage({ prefix, slug: slugProp }) {
   const params = useParams()
   const rest = params['*'] || ''
   const slugValue = (slugProp || `${prefix}/${rest}`).replace(/\/$/, '')
-  // Old puja category pages no longer exist — only the curated /pujas list remains.
+  // Pujas are hidden — send old puja category URLs home.
   if (isLegacyPujaCategorySlug(slugValue)) {
-    return <Navigate to="/pujas" replace />
+    return <Navigate to="/" replace />
   }
   if (REMOVED_GEMSTONE_SLUGS.has(slugValue)) {
     return <Navigate to="/p/natural-jyotish-gemstones" replace />
